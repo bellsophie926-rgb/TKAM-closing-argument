@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TKAM Atticus' Closing Argument - Mock Test</title>
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --text-main: #333333;
+            --text-muted: #666666;
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --correct-bg: #d4edda;
+            --correct-border: #28a745;
+            --correct-text: #155724;
+            --wrong-bg: #f8d7da;
+            --wrong-border: #dc3545;
+            --wrong-text: #721c24;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            padding-top: 90px;
+        }
+
+        /* Fixed Header */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background-color: var(--card-bg);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            z-index: 1000;
+            padding: 15px 0;
+        }
+
+        .header-content {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .top-bar h1 {
+            margin: 0;
+            font-size: 20px;
+            color: var(--primary);
+        }
+
+        .score-box {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--secondary);
+            background: #eaf2f8;
+            padding: 5px 12px;
+            border-radius: 20px;
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            background-color: #e9ecef;
+            border-radius: 5px;
+            height: 8px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--secondary);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .instructions {
+            background-color: #fff;
+            padding: 20px;
+            border-left: 5px solid var(--secondary);
+            border-radius: 5px;
+            margin-bottom: 30px;
+            color: var(--text-muted);
+            line-height: 1.6;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        /* Question Cards */
+        .question-card {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+        }
+
+        .question-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.08);
+        }
+
+        .question-text {
+            font-size: 17px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            line-height: 1.5;
+            color: var(--primary);
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background-color: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 14px 18px;
+            text-align: left;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text-main);
+            outline: none;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--secondary);
+            background-color: #f1f7fd;
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+        }
+
+        .option-btn.correct {
+            background-color: var(--correct-bg);
+            border-color: var(--correct-border);
+            color: var(--correct-text);
+            font-weight: bold;
+        }
+
+        .option-btn.wrong {
+            background-color: var(--wrong-bg);
+            border-color: var(--wrong-border);
+            color: var(--wrong-text);
+        }
+
+        /* Explanation Box */
+        .explanation {
+            display: none;
+            margin-top: 20px;
+            padding: 15px 20px;
+            background-color: #f8f9fa;
+            border-left: 4px solid var(--secondary);
+            border-radius: 5px;
+            font-size: 14.5px;
+            line-height: 1.6;
+            color: #444;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        .explanation strong {
+            color: var(--primary);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Result Section */
+        .result-section {
+            display: none;
+            text-align: center;
+            background-color: var(--card-bg);
+            padding: 50px 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-top: 30px;
+            margin-bottom: 80px;
+        }
+
+        .result-section h2 {
+            margin-top: 0;
+            color: var(--primary);
+            font-size: 28px;
+        }
+
+        .final-score {
+            font-size: 42px;
+            font-weight: bold;
+            color: var(--secondary);
+            margin: 20px 0;
+        }
+
+        .quote {
+            font-family: Georgia, serif;
+            font-style: italic;
+            color: #555;
+            background: #fdfdfd;
+            padding: 2px 5px;
+            border-radius: 3px;
+            border: 1px solid #eee;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="header-content">
+            <div class="top-bar">
+                <h1>TKAM Unit Test: Atticus' Closing Argument</h1>
+                <div class="score-box">Score: <span id="current-score">0</span> / 25</div>
+            </div>
+            <div class="progress-bar-bg">
+                <div class="progress-fill" id="progress-bar"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="instructions">
+            <strong>Exam Instructions:</strong> This mock test assesses your close reading and rhetorical analysis of Atticus Finch's closing argument. Evaluate the speaker's purpose, tone shifts, rhetorical devices (Ethos, Logos, Pathos, Allusion, Repetition), and thematic significance. Select the best answer for each question.
+        </div>
+
+        <div id="quiz-container">
+            <!-- Questions dynamically generated -->
+        </div>
+
+        <div class="result-section" id="result-section">
+            <h2>Exam Completed</h2>
+            <div class="final-score"><span id="final-score-text">0</span> / 25</div>
+            <p id="feedback-text" style="font-size: 16px; color: #555; margin-bottom: 30px; line-height: 1.6;"></p>
+            <button onclick="location.reload()" style="padding: 12px 30px; font-size: 16px; font-weight: bold; background-color: var(--secondary); color: white; border: none; border-radius: 25px; cursor: pointer; transition: background 0.3s;">Take Exam Again</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "1. Which of the following best identifies Atticus Finch's primary speaker's purpose in his closing argument?",
+                options: [
+                    "A. To condemn Mayella Ewell for her perjury and expose the Ewell family's poverty.",
+                    "B. To persuade the jury that Tom Robinson should be acquitted because of the lack of evidence.",
+                    "C. To illustrate to the United States Congress that the court system is inherently flawed.",
+                    "D. To demonstrate pity for the victims of cruel poverty and ignorance in Maycomb."
+                ],
+                answer: 1,
+                explanation: "The overarching purpose of the speech is to persuade the audience (the jury) to take action (acquit Tom Robinson) based on a specific rationale (the lack of concrete evidence)."
+            },
+            {
+                question: "2. How would one best characterize Atticus' tone at the very beginning of his speech ('Gentlemen... I shall be brief')?",
+                options: [
+                    "A. Pleading",
+                    "B. Logical",
+                    "C. Passionate",
+                    "D. Sarcastic"
+                ],
+                answer: 0,
+                explanation: "Atticus begins his speech with a 'pleading' tone. He is speaking directly and earnestly to the jury, establishing rapport and gently begging them to see the simplicity of the case before diving into the facts."
+            },
+            {
+                question: "3. When Atticus states, 'The state has not produced one iota of medical evidence to the effect that the crime Tom Robinson is charged with ever took place,' which rhetorical appeal is he primarily utilizing?",
+                options: [
+                    "A. Ethos",
+                    "B. Pathos",
+                    "C. Logos",
+                    "D. Imagery"
+                ],
+                answer: 2,
+                explanation: "Appealing to the lack of 'medical evidence' is a direct use of Logos. Atticus is appealing to the jury's sense of reason and logic by highlighting the factual gaps in the prosecution's case."
+            },
+            {
+                question: "4. Atticus states, 'I have nothing but pity in my heart for the chief witness for the state...' This deliberate invocation of pity is a classic example of which rhetorical appeal?",
+                options: [
+                    "A. Ethos",
+                    "B. Pathos",
+                    "C. Logos",
+                    "D. Allusion"
+                ],
+                answer: 1,
+                explanation: "Pathos is the appeal to emotion. By discussing his own pity, Atticus attempts to evoke a specific emotional response from the jury towards Mayella, before pivoting to hold her accountable."
+            },
+            {
+                question: "5. In the context of his speech, why does Atticus explicitly state that his pity for Mayella 'does not extend so far as to her putting a man's life at stake'?",
+                options: [
+                    "A. He believes she is a victim of racism and cannot help her actions.",
+                    "B. He pities her completely and thinks the jury should forgive her perjury.",
+                    "C. He sympathizes with her tragic circumstances but condemns her for sacrificing an innocent man to hide her own guilt.",
+                    "D. He resents her because she represents the wealthy class of Maycomb."
+                ],
+                answer: 2,
+                explanation: "Atticus acknowledges Mayella's difficult life (poverty, ignorance) to show empathy, but establishes a firm moral boundary: her suffering does not justify committing perjury that will result in an innocent man's death."
+            },
+            {
+                question: "6. 'She knew full well the <span class=\"quote\">enormity</span> of her offense...' In the context of this speech, what does the word 'enormity' mean?",
+                options: [
+                    "A. Large physical size",
+                    "B. Extreme seriousness or moral badness",
+                    "C. Insignificance or triviality",
+                    "D. Complicated nature"
+                ],
+                answer: 1,
+                explanation: "In literature, 'enormity' frequently refers to the extreme wickedness or horrific nature of an act, not just physical size. Atticus is emphasizing the severe moral weight of what Mayella has done."
+            },
+            {
+                question: "7. Atticus points out that Mayella committed no crime, but she broke a 'rigid and time-honoured code' of their society. What specific action broke this code?",
+                options: [
+                    "A. She lied under oath in a court of law.",
+                    "B. She stole contraband from a Black man.",
+                    "C. She, a white woman, tempted and kissed a Black man.",
+                    "D. She accused her own father of physical abuse."
+                ],
+                answer: 2,
+                explanation: "The text explicitly states: 'She was white, and she tempted a Negro. She did something that in our society is unspeakable: she kissed a black man.' This was the unspoken societal taboo she violated."
+            },
+            {
+                question: "8. Atticus uses circumstantial evidence to imply who actually beat Mayella. Which logical fact (Logos) does he present to prove Tom Robinson could not be the attacker?",
+                options: [
+                    "A. Tom Robinson was out of town working during the time of the incident.",
+                    "B. Mayella's injuries were caused by someone leading with their left hand, but Tom Robinson's left arm is severely disabled.",
+                    "C. The sheriff provided eyewitness testimony that Mr. Ewell was the attacker.",
+                    "D. Medical records proved that Mayella's injuries were self-inflicted."
+                ],
+                answer: 1,
+                explanation: "Atticus's core logical argument relies on the physical evidence: the attacker 'led almost exclusively with his left,' whereas Tom Robinson took the oath 'with the only good hand he possesses—his right hand.'"
+            },
+            {
+                question: "9. When Atticus meticulously breaks down the physical evidence regarding the left-handed attacker versus Tom Robinson's right hand, what tone does he adopt?",
+                options: [
+                    "A. Pleading",
+                    "B. Logical",
+                    "C. Passionate",
+                    "D. Defeated"
+                ],
+                answer: 1,
+                explanation: "The tone shifts from pleading to 'logical' in this middle section. He is clinically dissecting the facts, circumstances, and physical mechanics of the alleged assault."
+            },
+            {
+                question: "10. Atticus describes Tom as having the 'unmitigated <span class=\"quote\">temerity</span> to \"feel sorry\" for a white woman.' What does 'temerity' mean in this context?",
+                options: [
+                    "A. Fearfulness or cowardice",
+                    "B. Audacity, boldness, or rashness",
+                    "C. Ignorance or lack of education",
+                    "D. Exceptional kindness"
+                ],
+                answer: 1,
+                explanation: "Temerity means excessive confidence or audacity. In the deeply racist society of 1930s Maycomb, a Black man expressing pity for a white woman was viewed as an incredibly bold and offensive overstepping of social boundaries."
+            },
+            {
+                question: "11. After discussing the Ewells' testimonies, Atticus tells the jury, '<span class=\"quote\">you saw them for yourselves</span>.' What is the primary rhetorical effect of this statement?",
+                options: [
+                    "A. It appeals to Logos by citing the court transcript.",
+                    "B. It appeals to Pathos by forcing the jury to recall their visceral, emotional reaction to the Ewells' crude behavior on the stand.",
+                    "C. It establishes Atticus's Ethos as an observant lawyer.",
+                    "D. It is an Allusion to a famous legal precedent."
+                ],
+                answer: 1,
+                explanation: "By saying 'you saw them for yourselves,' Atticus bypasses logic and taps directly into the jury's personal impressions and feelings of disgust regarding the Ewells, which is a Pathos appeal."
+            },
+            {
+                question: "12. Read the following excerpt: '...the evil assumption—that <span class=\"quote\">all Negroes</span> lie, that <span class=\"quote\">all Negroes</span> are basically immoral beings, that <span class=\"quote\">all Negro</span> men are not to be trusted...' Which rhetorical device is prominently featured here?",
+                options: [
+                    "A. Allusion",
+                    "B. Repetition",
+                    "C. Imagery",
+                    "D. Simile"
+                ],
+                answer: 1,
+                explanation: "The repeated use of 'all Negroes' at the beginning of successive clauses is a clear example of Repetition (specifically anaphora), used to emphasize the absolute and sweeping nature of the racist assumption."
+            },
+            {
+                question: "13. When Atticus verbalizes the prosecution's 'evil assumption' that all Black men lie and are immoral, what is his underlying rhetorical strategy?",
+                options: [
+                    "A. He genuinely agrees with the prosecution's premise.",
+                    "B. He is using verbal irony to expose how absurd, absolute, and evil that racist assumption truly is.",
+                    "C. He is attempting to prove that Tom Robinson is an exception to the rule.",
+                    "D. He is confusing the jury with contradictory statements."
+                ],
+                answer: 1,
+                explanation: "Atticus states the prosecution's racist premise explicitly because 'he means the opposite.' By laying it out plainly, he highlights its inherent absurdity and forces the jury to confront the ugliness of their own society's prejudice."
+            },
+            {
+                question: "14. How does Atticus logically dismantle the racist assumption in the subsequent paragraph?",
+                options: [
+                    "A. By proving Tom Robinson attends church regularly.",
+                    "B. By stating that while *some* Negroes lie and are immoral, this is a universal truth that applies to the entire *human race*, regardless of color.",
+                    "C. By blaming Mayella for inventing the assumption.",
+                    "D. By arguing that white people are actually more immoral."
+                ],
+                answer: 1,
+                explanation: "Atticus pivots from 'all' to 'some.' He acknowledges that some Black men lie, but immediately equates it to the fact that some white men also lie. He reframes immorality as a human flaw, not a racial trait."
+            },
+            {
+                question: "15. The text includes a descriptive detail: 'Atticus paused... we saw another \"first\": we had never seen him sweat...' What does this physical detail reveal?",
+                options: [
+                    "A. It highlights the oppressive heat of the Maycomb summer.",
+                    "B. It indicates that Atticus is terrified of losing the case.",
+                    "C. It demonstrates Atticus's intense emotional and physical investment in this plea, dropping his usual stoic demeanor.",
+                    "D. It suggests he is suffering from an illness."
+                ],
+                answer: 2,
+                explanation: "Atticus is traditionally characterized by his cool, calm, and collected demeanor. The fact that he is unbuttoning his vest and sweating profusely emphasizes how desperately and passionately he is fighting for Tom's life."
+            },
+            {
+                question: "16. Atticus quotes the phrase 'all men are created equal.' To which historical document is this an Allusion?",
+                options: [
+                    "A. The United States Constitution",
+                    "B. The Declaration of Independence",
+                    "C. The Emancipation Proclamation",
+                    "D. The Bible"
+                ],
+                answer: 1,
+                explanation: "The phrase 'all men are created equal' is a direct allusion to the United States Declaration of Independence, penned by Thomas Jefferson (whom Atticus explicitly names)."
+            },
+            {
+                question: "17. According to Atticus's argument, in what ways are men actually NOT created equal in reality?",
+                options: [
+                    "A. In their right to a fair trial.",
+                    "B. In their natural abilities, opportunities, and talents (e.g., some are smarter, some make better cakes).",
+                    "C. In their inherent human dignity.",
+                    "D. In their religious freedoms."
+                ],
+                answer: 1,
+                explanation: "Atticus concedes that natural inequality exists: 'some people are smarter than others, some people have more opportunity... some ladies make better cake than others.' He attacks the idea that education can forcefully make everyone equal."
+            },
+            {
+                question: "18. Atticus mentions a 'Rockefeller' and an 'Einstein.' What is the primary purpose of incorporating these Allusions?",
+                options: [
+                    "A. To show off his historical and cultural literacy to the jury.",
+                    "B. To prove that wealthy and intelligent people control the justice system.",
+                    "C. To illustrate extreme examples of natural inequality (in wealth and intellect) to contrast with the absolute equality required in a courtroom.",
+                    "D. To suggest that these figures should serve as judges in Maycomb."
+                ],
+                answer: 2,
+                explanation: "Rockefeller represents immense wealth, and Einstein represents immense intellect. By using these allusions, Atticus emphasizes that while huge disparities exist in the outside world, these differences must vanish the moment a person steps into a court."
+            },
+            {
+                question: "19. According to Atticus, what is the ONE human institution in the United States where a pauper is truly the equal of a Rockefeller?",
+                options: [
+                    "A. The public education system",
+                    "B. The Executive branch in Washington",
+                    "C. A court of law",
+                    "D. The Church"
+                ],
+                answer: 2,
+                explanation: "This is the climax of his logical and ethical argument: 'That institution, gentlemen, is a court... in our courts all men are created equal.'"
+            },
+            {
+                question: "20. How would one describe the shift in Atticus's tone during the final paragraphs of his closing argument?",
+                options: [
+                    "A. From pleading to apathetic",
+                    "B. From logical to passionate",
+                    "C. From passionate to logical",
+                    "D. From sarcastic to defeated"
+                ],
+                answer: 1,
+                explanation: "Having concluded his 'logical' breakdown of the evidence, Atticus shifts to a highly 'passionate' tone at the end as he makes his final moral appeal to the jury's conscience."
+            },
+            {
+                question: "21. Atticus states, 'A court is only as sound as its jury, and a jury is only as sound as the men who make it up.' This statement is primarily an appeal to:",
+                options: [
+                    "A. Ethos",
+                    "B. Pathos",
+                    "C. Logos",
+                    "D. Imagery"
+                ],
+                answer: 0,
+                explanation: "This is a powerful appeal to Ethos (ethics/character). Atticus places the heavy moral burden of the justice system directly onto the personal integrity ('soundness') of the individual men sitting on the jury."
+            },
+            {
+                question: "22. Atticus asks the jury to review the evidence 'without passion.' In the context of the Maycomb setting, what does 'passion' refer to?",
+                options: [
+                    "A. Without caring deeply about the final verdict.",
+                    "B. Without letting deeply rooted societal prejudice and emotional bias cloud their judgment.",
+                    "C. Without paying attention to the judge's instructions.",
+                    "D. Without physical energy."
+                ],
+                answer: 1,
+                explanation: "Here, 'passion' signifies the irrational emotions driven by racism. Atticus is imploring them to set aside their racial biases and look objectively at the facts."
+            },
+            {
+                question: "23. The final sentence of the argument is: 'In the name of God, do your duty.' Rhetorically, this is best classified as:",
+                options: [
+                    "A. A logical summary of facts.",
+                    "B. A direct call to action invoking religious and moral authority.",
+                    "C. A sarcastic dismissal of the jury.",
+                    "D. A metaphor for the justice system."
+                ],
+                answer: 1,
+                explanation: "This is a Call to Action. By invoking God and duty, Atticus intertwines powerful Pathos and Ethos, urging the men to rise above the prejudices of their town."
+            },
+            {
+                question: "24. Analyzing the structure of the speech as a whole, how does Atticus organize his argument?",
+                options: [
+                    "A. Emphasizes the victim's pain -> attacks the defendant -> critiques the law.",
+                    "B. Highlights lack of medical evidence -> dismantles physical circumstances logically -> exposes societal prejudice -> issues a moral call to the jury.",
+                    "C. Discusses historical figures -> defines equality -> begs for mercy.",
+                    "D. Appeals to emotion -> provides legal precedents -> steps down."
+                ],
+                answer: 1,
+                explanation: "The speech follows a clear, powerful trajectory: starting with hard facts (Logos), moving into the psychology of the accuser and society (Pathos/Logos), and culminating in an ethical demand for justice (Ethos)."
+            },
+            {
+                question: "25. Despite constructing a logically flawless argument (Logos) and appealing deeply to the jury's morals (Ethos), what is the primary thematic obstacle Atticus faces?",
+                options: [
+                    "A. The Ewell family's immense political power in Maycomb.",
+                    "B. A lack of preparation on the defense's part.",
+                    "C. The overwhelming, systemic racism of the 1930s South, where the 'evil assumption' outweighs rational facts.",
+                    "D. Tom Robinson's refusal to testify on his own behalf."
+                ],
+                answer: 2,
+                explanation: "This touches on the central tragedy of the novel. Atticus's rhetoric is perfect, but the systemic racism (the 'evil assumption') of the jury is a barrier that logic and empathy alone cannot penetrate in that era."
+            }
+        ];
+
+        let currentScore = 0;
+        let answeredCount = 0;
+
+        function initializeQuiz() {
+            const container = document.getElementById('quiz-container');
+            
+            quizData.forEach((q, index) => {
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                card.id = `q-card-${index}`;
+                
+                const questionText = document.createElement('div');
+                questionText.className = 'question-text';
+                questionText.innerHTML = q.question;
+                card.appendChild(questionText);
+                
+                const optionsContainer = document.createElement('div');
+                optionsContainer.className = 'options-container';
+                
+                q.options.forEach((optText, optIndex) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn';
+                    btn.innerHTML = optText;
+                    btn.onclick = () => handleAnswerSelect(index, optIndex, btn, optionsContainer);
+                    optionsContainer.appendChild(btn);
+                });
+                
+                card.appendChild(optionsContainer);
+                
+                const expDiv = document.createElement('div');
+                expDiv.className = 'explanation';
+                expDiv.id = `exp-${index}`;
+                expDiv.innerHTML = `<strong>Explanation:</strong> ${q.explanation}`;
+                card.appendChild(expDiv);
+                
+                container.appendChild(card);
+            });
+        }
+
+        function handleAnswerSelect(qIndex, optIndex, selectedBtn, optionsContainer) {
+            if (optionsContainer.hasAttribute('data-answered')) return;
+            optionsContainer.setAttribute('data-answered', 'true');
+            
+            const isCorrect = optIndex === quizData[qIndex].answer;
+            const allButtons = optionsContainer.querySelectorAll('.option-btn');
+            
+            allButtons.forEach((btn, idx) => {
+                btn.disabled = true;
+                if (idx === quizData[qIndex].answer) {
+                    btn.classList.add('correct');
+                }
+            });
+            
+            if (!isCorrect) {
+                selectedBtn.classList.add('wrong');
+            } else {
+                currentScore++;
+                document.getElementById('current-score').textContent = currentScore;
+            }
+            
+            document.getElementById(`exp-${qIndex}`).style.display = 'block';
+            
+            answeredCount++;
+            const progress = (answeredCount / quizData.length) * 100;
+            document.getElementById('progress-bar').style.width = `${progress}%`;
+            
+            if (answeredCount === quizData.length) {
+                displayFinalResult();
+            }
+        }
+
+        function displayFinalResult() {
+            const resultDiv = document.getElementById('result-section');
+            document.getElementById('final-score-text').textContent = currentScore;
+            
+            let feedback = "";
+            if (currentScore === 25) {
+                feedback = "Outstanding Analysis! You have demonstrated a mastery of rhetorical strategies (Ethos, Logos, Pathos), tone shifts, and complex textual nuances in Atticus Finch's argument.";
+            } else if (currentScore >= 20) {
+                feedback = "Excellent work. You have a very strong grasp of the text's central arguments and rhetorical devices. Review the explanations for any subtle distinctions you missed.";
+            } else if (currentScore >= 15) {
+                feedback = "Solid effort. You understand the plot context, but may need to refine your ability to distinguish between specific rhetorical appeals (Pathos vs. Ethos) and tone shifts.";
+            } else {
+                feedback = "This is a challenging, high-level text. It is highly recommended that you review the core definitions of Ethos, Logos, Pathos, and Re-read Atticus's speech focusing on his underlying structural shifts.";
+            }
+            
+            document.getElementById('feedback-text').textContent = feedback;
+            resultDiv.style.display = 'block';
+            
+            setTimeout(() => {
+                window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+            }, 500);
+        }
+
+        window.onload = initializeQuiz;
+    </script>
+</body>
+</html>
